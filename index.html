@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoKhattab — Creative Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    /* ─── DESIGN TOKENS ─────────────────────────────────── */
+    :root {
+      --bg:        #001825;
+      --bg-card:   #002535;
+      --border:    rgba(173,223,241,0.1);
+      --text:      #e8f6fb;
+      --muted:     rgba(173,223,241,0.5);
+      --accent:    #ADDFF1;      /* cyan blue */
+      --accent-dim: rgba(173,223,241,0.1);
+      --serif:     'Cormorant Garamond', serif;
+      --sans:      'DM Sans', sans-serif;
+    }
+
+    /* ─── BODY / CURSOR ─────────────────────────────────── */
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      font-weight: 300;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* ─── CUSTOM CURSOR ─────────────────────────────────── */
+    #cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      transform: translate(-50%, -50%);
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,169,110,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.35s cubic-bezier(0.23,1,0.32,1), width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+      transform: translate(-50%, -50%);
+    }
+    body:has(a:hover, button:hover) #cursor-ring {
+      width: 56px; height: 56px;
+      border-color: var(--accent);
+    }
+
+    /* ─── GRAIN OVERLAY ─────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ─── SCROLLBAR ─────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+
+    /* ─── NAVIGATION ─────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 32px 60px;
+      mix-blend-mode: normal;
+    }
+    nav::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      position: relative;
+    }
+    .nav-links {
+      display: flex; gap: 40px; list-style: none;
+      position: relative;
+    }
+    .nav-links a {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-status {
+      position: relative;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-status::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: #4caf50;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(76,175,80,0.6);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ─── HERO ───────────────────────────────────────────── */
+    #hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 60px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ─── LOADER ─────────────────────────────────────────── */
+    #loader {
+      position: fixed; inset: 0;
+      z-index: 9000;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: all;
+      transition: opacity 0.7s cubic-bezier(0.4,0,0.2,1),
+                  transform 0.7s cubic-bezier(0.4,0,0.2,1);
+    }
+    #loader.fade-out {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    #loaderCanvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+    }
+    .loader-label {
+      position: relative; z-index: 1;
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .loader-label.show { opacity: 1; }
+
+    /* ─── HERO – JS-controlled, start hidden ────────────── */
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 32px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .hero-name {
+      font-family: var(--serif);
+      font-size: clamp(100px, 20vw, 280px);
+      font-weight: 600;
+      line-height: 0.85;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .hero-name em { font-style: italic; color: var(--accent); }
+    .name-line { display: block; }
+
+    /* ─── TYPEWRITER LETTERS ─────────────────────────────── */
+    .letter {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(18px) scale(0.85);
+      filter: blur(6px);
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.23,1,0.32,1), filter 0.35s ease;
+    }
+    .letter.show {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .hero-sub {
+      font-size: clamp(13px, 1.5vw, 16px);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 36px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .hero-bottom {
+      position: absolute;
+      bottom: 50px;
+      left: 60px; right: 60px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: end;
+      gap: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .hero-role {
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .hero-role strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .hero-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .hero-cta {
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .btn-outline .arrow {
+      transition: transform 0.3s ease;
+    }
+    .btn-outline:hover .arrow { transform: translateX(4px); }
+
+    /* ─── VERTICAL SCROLL HINT ───────────────────────────── */
+    .scroll-hint {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      position: absolute;
+      right: 60px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      animation: fadeIn 1s 1.4s ease forwards;
+    }
+    .scroll-hint span {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      writing-mode: vertical-rl;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+      50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      100% { transform: scaleY(1); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* ─── SECTION BASE ───────────────────────────────────── */
+    section { padding: 120px 60px; }
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 60px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 80px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.4;
+    }
+
+    /* ─── ABOUT ──────────────────────────────────────────── */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .about-left {}
+    .about-heading {
+      font-family: var(--serif);
+      font-size: clamp(42px, 6vw, 80px);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 40px;
+    }
+    .about-heading em { font-style: italic; color: var(--accent); }
+    .about-body {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 440px;
+    }
+    .about-body p + p { margin-top: 20px; }
+    .about-right {}
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 80px;
+    }
+    .skill-item {
+      background: var(--bg);
+      padding: 24px 28px;
+      transition: background 0.3s ease;
+    }
+    .skill-item:hover { background: #0f0f0f; }
+    .skill-name {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .skill-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      padding: 50px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 50px;
+    }
+    .stat-num {
+      font-family: var(--serif);
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── WORK (DECK) ───────────────────────────────────────── */
+    #work { padding-top: 40px; }
+    .work-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 80px;
+    }
+    .work-title {
+      font-family: var(--serif);
+      font-size: clamp(42px, 6vw, 80px);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .work-title em { font-style: italic; color: var(--accent); }
+
+    /* ── project list ── */
+    .proj-list { border-top: 1px solid var(--border); margin-bottom: 40px; }
+    .proj-item {
+      display: grid;
+      grid-template-columns: 52px 1fr auto auto 40px;
+      align-items: center;
+      gap: 0 20px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .proj-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(173,223,241,0.04) 0%, transparent 100%);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.45s cubic-bezier(0.23,1,0.32,1);
+    }
+    .proj-item:hover::before { transform: scaleX(1); }
+    .proj-num {
+      font-family: var(--serif);
+      font-size: 12px;
+      font-style: italic;
+      color: var(--muted);
+      position: relative;
+    }
+    .proj-name {
+      font-family: var(--serif);
+      font-size: clamp(20px, 2.8vw, 32px);
+      font-weight: 400;
+      color: var(--text);
+      transition: color 0.3s ease;
+      position: relative;
+    }
+    .proj-item:hover .proj-name { color: var(--accent); }
+    .proj-tags {
+      display: flex;
+      gap: 8px;
+      position: relative;
+    }
+    .proj-tag {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+    }
+    .proj-year {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      position: relative;
+    }
+    .proj-arrow {
+      font-size: 20px;
+      color: var(--muted);
+      transition: transform 0.35s ease, color 0.3s ease;
+      position: relative;
+    }
+    .proj-item:hover .proj-arrow {
+      transform: translate(4px, -4px);
+      color: var(--accent);
+    }
+
+    /* ── modal backdrop ── */
+    .proj-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,10,20,0.75);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.38s ease;
+    }
+    .proj-modal-bg.open { opacity: 1; pointer-events: all; }
+
+    /* ── modal card ── */
+    .proj-modal {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -46%) scale(0.93);
+      width: min(660px, 94vw);
+      max-height: 90vh;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(
+        160deg,
+        rgba(173,223,241,0.10) 0%,
+        rgba(0,18,30,0.82) 55%
+      );
+      backdrop-filter: blur(36px) saturate(1.9) brightness(1.08);
+      -webkit-backdrop-filter: blur(36px) saturate(1.9) brightness(1.08);
+      border: 1px solid rgba(173,223,241,0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        inset 0 -1px 0 rgba(0,0,0,0.2),
+        0 0 0 1px rgba(0,0,0,0.3),
+        0 80px 160px rgba(0,0,0,0.75),
+        0 0 100px rgba(173,223,241,0.07);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.42s cubic-bezier(0.34,1.56,0.64,1),
+                  opacity 0.38s ease;
+      z-index: 801;
+    }
+    /* glass shine */
+    .proj-modal::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.10) 0%,
+        rgba(255,255,255,0.03) 25%,
+        transparent 55%
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+    .proj-modal.open {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 16px; right: 16px;
+      z-index: 20;
+      width: 34px; height: 34px;
+      border: 1px solid rgba(173,223,241,0.2);
+      border-radius: 50%;
+      background: rgba(0,0,0,0.3);
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+      backdrop-filter: blur(8px);
+    }
+    .modal-close-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(173,223,241,0.08);
+    }
+    /* preview */
+    .modal-preview {
+      height: 310px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      background: #000d16;
+    }
+    .modal-preview iframe {
+      width: 1320px;
+      height: 744px;
+      border: none;
+      transform: scale(0.5);
+      transform-origin: top left;
+      pointer-events: none;
+      display: block;
+    }
+    .modal-preview-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, rgba(0,18,30,0.85) 100%);
+      pointer-events: none;
+    }
+    /* body */
+    .modal-body {
+      padding: 28px 36px 36px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-eyebrow {
+      font-family: var(--serif);
+      font-size: 11px;
+      font-style: italic;
+      color: var(--accent);
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+    .modal-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 400;
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .modal-desc {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .modal-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .modal-tag {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid rgba(173,223,241,0.15);
+      padding: 5px 11px;
+      border-radius: 2px;
+      background: rgba(173,223,241,0.03);
+    }
+    .modal-visit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 30px;
+      background: rgba(173,223,241,0.08);
+      border: 1px solid rgba(173,223,241,0.28);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+      transition: background 0.3s ease, border-color 0.3s ease, gap 0.35s ease;
+    }
+    .modal-visit-btn:hover {
+      background: rgba(173,223,241,0.16);
+      border-color: var(--accent);
+      gap: 16px;
+    }
+
+    /* ─── TESTIMONIAL ────────────────────────────────────── */
+    #testimonial {
+      padding: 100px 60px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .testimonial-quote {
+      font-family: var(--serif);
+      font-size: clamp(24px, 3.5vw, 42px);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--text);
+      max-width: 800px;
+      margin: 0 auto 40px;
+    }
+    .testimonial-attr {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── CONTACT ─────────────────────────────────────────── */
+    #contact {
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 0;
+    }
+    .contact-left {
+      padding: 100px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .contact-left::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, var(--accent), transparent);
+      opacity: 0.4;
+    }
+    .contact-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 32px;
+    }
+    .contact-heading {
+      font-family: var(--serif);
+      font-size: clamp(44px, 5.5vw, 80px);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 32px;
+    }
+    .contact-heading em { font-style: italic; color: var(--accent); }
+    .contact-desc {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 360px;
+      margin-bottom: 56px;
+    }
+    .contact-info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      list-style: none;
+    }
+    .contact-info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .contact-info-type {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .contact-info-val {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .contact-info-val:hover { color: var(--accent); }
+    .contact-right {
+      padding: 100px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .contact-form-title {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .contact-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      transition: border-color 0.3s ease;
+    }
+    .contact-field:focus-within { border-color: var(--accent); }
+    .contact-field label {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .contact-field input,
+    .contact-field textarea {
+      background: none;
+      border: none;
+      outline: none;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text);
+      resize: none;
+    }
+    .contact-field textarea { min-height: 80px; }
+    .contact-field input::placeholder,
+    .contact-field textarea::placeholder { color: rgba(173,223,241,0.2); }
+    .contact-submit {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 32px;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
+      align-self: flex-start;
+      margin-top: 8px;
+    }
+    .contact-submit:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      padding: 32px 60px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-copy {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .footer-back {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .footer-back:hover { color: var(--text); }
+
+    /* ─── CIRCUIT BG CANVAS ─────────────────────────────── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    /* push all page content above the canvas */
+    nav, #hero, .marquee-wrap, #about, #work, #testimonial,
+    #contact, footer { position: relative; z-index: 1; }
+
+    /* ─── ANIMATIONS ─────────────────────────────────────── */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s cubic-bezier(0.23,1,0.32,1), transform 0.9s cubic-bezier(0.23,1,0.32,1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.35s; }
+
+    /* ─── HORIZONTAL MARQUEE ─────────────────────────────── */
+    .marquee-wrap {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      margin: 0 -60px;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 60px;
+      animation: marquee 20s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+      font-family: var(--serif);
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .marquee-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 24px 30px; }
+      .nav-status { display: none; }
+      section { padding: 80px 30px; }
+      #hero { padding: 0 30px 50px; }
+      #contact { grid-template-columns: 1fr; }
+      .contact-left { border-right: none; border-bottom: 1px solid var(--border); padding: 80px 30px; }
+      .contact-right { padding: 60px 30px 80px; }
+      footer { padding: 24px 30px; }
+      .hero-bottom { grid-template-columns: 1fr 1fr; }
+      .hero-cta { grid-column: span 2; justify-content: flex-start; }
+      #about { grid-template-columns: 1fr; gap: 40px; }
+      .proj-item { grid-template-columns: 40px 1fr auto; gap: 0 12px; }
+      .proj-tags { display: none; }
+      .proj-year { display: none; }
+      .modal-preview { height: 220px; }
+      .modal-body { padding: 20px 22px 28px; }
+      .marquee-wrap { margin: 0 -30px; }
+      .scroll-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page loader -->
+  <div id="loader">
+    <canvas id="loaderCanvas"></canvas>
+    <div class="loader-label" id="loaderLabel">Initializing</div>
+  </div>
+
+  <!-- Circuit board background -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+
+
+  <!-- ─── NAVIGATION ─── -->
+  <nav>
+    <a href="#hero" class="nav-logo">MoKhattab</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-status">Available for work</div>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section id="hero">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Industrial Engineering Student — Est. 2025</p>
+      <h1 class="hero-name" id="heroName">
+        <span class="name-line"><span class="letter" data-italic="false">M</span><span class="letter" data-italic="false">o</span><span class="letter" data-italic="false">h</span><span class="letter" data-italic="false">a</span><span class="letter" data-italic="true">m</span><span class="letter" data-italic="true">m</span><span class="letter" data-italic="true">a</span><span class="letter" data-italic="true">d</span></span>
+        <span class="name-line"><span class="letter" data-italic="false">K</span><span class="letter" data-italic="false">h</span><span class="letter" data-italic="false">a</span><span class="letter" data-italic="true">t</span><span class="letter" data-italic="true">t</span><span class="letter" data-italic="true">a</span><span class="letter" data-italic="true">b</span></span>
+      </h1>
+      <p class="hero-sub">Engineer &nbsp;&bull;&nbsp; Builder &nbsp;&bull;&nbsp; Jordan</p>
+    </div>
+    <div class="hero-bottom">
+      <div class="hero-role">
+        <strong>Industrial Engineering Student</strong>
+        Based in Amman, Jordan
+      </div>
+      <p class="hero-desc">
+        Building systems that work — from engineering processes to digital products. Industrial Engineering student at GJU, currently open to opportunities.
+      </p>
+      <div class="hero-cta">
+        <a href="#work" class="btn-outline">
+          View Work <span class="arrow">→</span>
+        </a>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ─── MARQUEE ─── -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <div class="marquee-item">Engineering Systems <span class="marquee-dot"></span> Project Management <span class="marquee-dot"></span> Process Improvement <span class="marquee-dot"></span> Data Analysis <span class="marquee-dot"></span> Team Leadership <span class="marquee-dot"></span></div>
+      <div class="marquee-item">Engineering Systems <span class="marquee-dot"></span> Project Management <span class="marquee-dot"></span> Process Improvement <span class="marquee-dot"></span> Data Analysis <span class="marquee-dot"></span> Team Leadership <span class="marquee-dot"></span></div>
+    </div>
+  </div>
+
+  <!-- ─── ABOUT ─── -->
+  <section id="about">
+    <div class="about-left reveal">
+      <div class="section-label">About me</div>
+      <h2 class="about-heading">Engineering is<br/>how I <em>think</em></h2>
+      <div class="about-body">
+        <p>I'm an Industrial Engineering student at German Jordanian University, passionate about systems thinking, process improvement, and project management. I build things — from engineering solutions to digital products.</p>
+        <p>My approach combines structured problem-solving with hands-on leadership. I coordinate teams, design processes, and translate complex problems into clear executable plans.</p>
+      </div>
+    </div>
+    <div class="about-right reveal reveal-delay-2">
+      <div class="about-stats">
+        <div>
+          <div class="stat-num">2</div>
+          <div class="stat-label">Months building</div>
+        </div>
+        <div>
+          <div class="stat-num">5</div>
+          <div class="stat-label">Projects built</div>
+        </div>
+        <div>
+          <div class="stat-num">2</div>
+          <div class="stat-label">Google Certs</div>
+        </div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-item">
+          <div class="skill-name">Project Management</div>
+          <div class="skill-sub">Fundamentals, Google Cert</div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">Programming</div>
+          <div class="skill-sub">C, Python</div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">AI & Data</div>
+          <div class="skill-sub">Prompt Engineering, Analysis</div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">Research</div>
+          <div class="skill-sub">Experimental Design, Stats</div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">Presentation</div>
+          <div class="skill-sub">PowerPoint, Technical Docs</div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">Leadership</div>
+          <div class="skill-sub">Team Coordination</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── WORK ─── -->
+  <section id="work">
+    <div class="section-label">Selected Work</div>
+    <div class="work-header reveal">
+      <h2 class="work-title">Recent<br/><em>Projects</em></h2>
+    </div>
+
+    <div class="proj-list reveal">
+      <div class="proj-item" data-index="0">
+        <span class="proj-num">01</span>
+        <span class="proj-name">MKLL Snake</span>
+        <div class="proj-tags"><span class="proj-tag">Game</span><span class="proj-tag">JS</span></div>
+        <span class="proj-year">2025</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+      <div class="proj-item" data-index="1">
+        <span class="proj-num">02</span>
+        <span class="proj-name">MMKL Dashboard</span>
+        <div class="proj-tags"><span class="proj-tag">UI</span><span class="proj-tag">Dashboard</span></div>
+        <span class="proj-year">2025</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+      <div class="proj-item" data-index="2">
+        <span class="proj-num">03</span>
+        <span class="proj-name">Portfolio</span>
+        <div class="proj-tags"><span class="proj-tag">Design</span><span class="proj-tag">HTML/CSS</span></div>
+        <span class="proj-year">2026</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+      <div class="proj-item" data-index="3">
+        <span class="proj-num">04</span>
+        <span class="proj-name">Cafe Website</span>
+        <div class="proj-tags"><span class="proj-tag">Web</span><span class="proj-tag">Design</span></div>
+        <span class="proj-year">2025</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+      <div class="proj-item" data-index="4">
+        <span class="proj-num">05</span>
+        <span class="proj-name">MedConnect</span>
+        <div class="proj-tags"><span class="proj-tag">Health</span><span class="proj-tag">App</span></div>
+        <span class="proj-year">2026</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+    </div>
+
+    <!-- Modal backdrop -->
+    <div class="proj-modal-bg" id="projModalBg"></div>
+
+    <!-- Modal -->
+    <div class="proj-modal" id="projModal" role="dialog" aria-modal="true">
+      <button class="modal-close-btn" id="modalClose" aria-label="Close">×</button>
+      <div class="modal-preview">
+        <iframe id="modalFrame" src="" scrolling="no" tabindex="-1" title="Project preview"></iframe>
+        <div class="modal-preview-fade"></div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-eyebrow" id="modalEyebrow"></div>
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-tags" id="modalTags"></div>
+        <a href="#" id="modalVisit" target="_blank" rel="noopener" class="modal-visit-btn">
+          Visit site <span>→</span>
+        </a>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── CONTACT ─── -->
+  <section id="contact">
+    <div class="contact-left">
+      <p class="contact-eyebrow reveal">Let's connect</p>
+      <h2 class="contact-heading reveal reveal-delay-1">Start a<br/><em>conversation.</em></h2>
+      <p class="contact-desc reveal reveal-delay-2">Have a project, opportunity, or just want to say hi? I'd love to hear from you. I usually respond within a day.</p>
+      <ul class="contact-info-list reveal reveal-delay-3">
+        <li class="contact-info-item">
+          <span class="contact-info-type">Email</span>
+          <a href="mailto:mmd1032007@gmail.com" class="contact-info-val">mmd1032007@gmail.com</a>
+        </li>
+        <li class="contact-info-item">
+          <span class="contact-info-type">LinkedIn</span>
+          <a href="https://www.linkedin.com/in/mohammad-khattab-0137b93ab" target="_blank" rel="noopener" class="contact-info-val">Mohammad Khattab</a>
+        </li>
+        <li class="contact-info-item">
+          <span class="contact-info-type">GitHub</span>
+          <a href="https://github.com/Mohammad-Khattab" target="_blank" rel="noopener" class="contact-info-val">Mohammad-Khattab</a>
+        </li>
+        <li class="contact-info-item">
+          <span class="contact-info-type">Location</span>
+          <span class="contact-info-val" style="cursor:default">Amman, Jordan (GMT+3)</span>
+        </li>
+      </ul>
+    </div>
+    <div class="contact-right reveal reveal-delay-2">
+      <p class="contact-form-title">Send a message</p>
+      <form class="contact-form" onsubmit="return false">
+        <div class="contact-field">
+          <label for="cf-name">Your name</label>
+          <input id="cf-name" type="text" placeholder="Jane Smith" />
+        </div>
+        <div class="contact-field">
+          <label for="cf-email">Email address</label>
+          <input id="cf-email" type="email" placeholder="jane@example.com" />
+        </div>
+        <div class="contact-field">
+          <label for="cf-msg">Message</label>
+          <textarea id="cf-msg" placeholder="Tell me about your project..."></textarea>
+        </div>
+        <button class="contact-submit" type="submit">Send message →</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <p class="footer-copy">© 2026 Mohammad Khattab. All rights reserved.</p>
+    <a href="#hero" class="footer-back">Back to top ↑</a>
+  </footer>
+
+  <script>
+    // ─── PAGE LOADER ───────────────────────────────────────
+    (function() {
+      const loader = document.getElementById('loader');
+      const lc     = document.getElementById('loaderCanvas');
+      const lbl    = document.getElementById('loaderLabel');
+      const ctx    = lc.getContext('2d');
+
+      let W = lc.width  = window.innerWidth;
+      let H = lc.height = window.innerHeight;
+      const CX = W / 2, CY = H / 2;
+
+      const ACCENT = 'rgba(173,223,241,';
+      const TOTAL_DURATION = 2400;
+
+      // ── Fading dots arranged on a circle ──
+      const dots = [];
+      const CONNECT_D = 60;
+      const RADIUS = Math.min(W, H) * 0.32;
+      const DOT_COUNT = 64; // positions evenly spaced on the circle
+
+      function spawnDot(index) {
+        const angle = (index / DOT_COUNT) * Math.PI * 2;
+        // small random jitter so it looks organic, not mechanical
+        const r = RADIUS + (Math.random() - 0.5) * 18;
+        dots.push({
+          x: CX + Math.cos(angle) * r,
+          y: CY + Math.sin(angle) * r,
+          r: 1.8 + Math.random() * 2.5,
+          life: 0,
+          phase: 'in',
+          holdLeft: 0.5 + Math.random() * 0.8,
+          inSpeed:  0.022 + Math.random() * 0.018,
+          outSpeed: 0.014 + Math.random() * 0.012,
+          index,
+        });
+      }
+
+      // pre-seed all positions at random life stages so the circle is
+      // partially visible from frame 1
+      for (let i = 0; i < DOT_COUNT; i++) {
+        spawnDot(i);
+        const d = dots[i];
+        d.life = Math.random();
+        d.phase = Math.random() > 0.4 ? 'hold' : 'in';
+      }
+
+      let elapsed = 0;
+      let lastTs  = null;
+
+      function loaderDraw(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = ts - lastTs; lastTs = ts;
+        elapsed += dt;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // respawn dots that have faded out, keeping the circle populated
+        if (Math.random() < 0.35) {
+          const idx = Math.floor(Math.random() * DOT_COUNT);
+          spawnDot(idx);
+        }
+
+        // ── Update & draw dots ──
+        for (let i = dots.length - 1; i >= 0; i--) {
+          const d = dots[i];
+          if (d.phase === 'in') {
+            d.life += d.inSpeed;
+            if (d.life >= 1) { d.life = 1; d.phase = 'hold'; }
+          } else if (d.phase === 'hold') {
+            d.holdLeft -= 0.008;
+            if (d.holdLeft <= 0) d.phase = 'out';
+          } else {
+            d.life -= d.outSpeed;
+            if (d.life <= 0) { dots.splice(i, 1); continue; }
+          }
+
+          const a = d.life;
+
+          // soft glow behind each dot
+          const grd = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r * 6);
+          grd.addColorStop(0, ACCENT + (a * 0.45) + ')');
+          grd.addColorStop(1, ACCENT + '0)');
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r * 6, 0, Math.PI * 2);
+          ctx.fillStyle = grd;
+          ctx.fill();
+
+          // dot core
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = ACCENT + a + ')';
+          ctx.fill();
+        }
+
+        // ── Faint connection lines between nearby dots ──
+        for (let i = 0; i < dots.length; i++) {
+          for (let j = i + 1; j < dots.length; j++) {
+            const dx = dots[j].x - dots[i].x;
+            const dy = dots[j].y - dots[i].y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist < CONNECT_D) {
+              const lineAlpha = (1 - dist / CONNECT_D) * Math.min(dots[i].life, dots[j].life) * 0.25;
+              ctx.beginPath();
+              ctx.moveTo(dots[i].x, dots[i].y);
+              ctx.lineTo(dots[j].x, dots[j].y);
+              ctx.strokeStyle = ACCENT + lineAlpha + ')';
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // ── Show label after halfway ──
+        if (elapsed > TOTAL_DURATION * 0.45) lbl.classList.add('show');
+
+        if (elapsed >= TOTAL_DURATION) { startHero(); return; }
+        requestAnimationFrame(loaderDraw);
+      }
+
+      requestAnimationFrame(loaderDraw);
+
+      // ── Fade loader out, start hero animations ──
+      function startHero() {
+        loader.classList.add('fade-out');
+        setTimeout(() => loader.remove(), 800);
+
+        // Eyebrow
+        setTimeout(() => {
+          const el = document.querySelector('.hero-eyebrow');
+          el.style.opacity = '1'; el.style.transform = 'none';
+        }, 100);
+
+        // Typewriter for name
+        typewriterName(350);
+
+        // Sub, role, desc, cta, scroll hint cascade after name
+        const cascade = [
+          ['.hero-sub',    1300],
+          ['.hero-role',   1450],
+          ['.hero-desc',   1600],
+          ['.hero-cta',    1750],
+          ['.scroll-hint', 2000],
+        ];
+        cascade.forEach(([sel, delay]) => {
+          setTimeout(() => {
+            const el = document.querySelector(sel);
+            if (el) { el.style.opacity = '1'; el.style.transform = 'none'; }
+          }, delay);
+        });
+
+      }
+
+    })();
+
+    // ─── TYPEWRITER ─────────────────────────────────────────
+    function typewriterName(startDelay) {
+      const letters = document.querySelectorAll('#heroName .letter');
+      // apply italic / accent styling
+      letters.forEach(l => {
+        if (l.dataset.italic === 'true') {
+          l.style.fontStyle = 'italic';
+          l.style.color = 'var(--accent)';
+        }
+      });
+      let i = 0;
+      function typeNext() {
+        if (i >= letters.length) return;
+        letters[i].classList.add('show');
+        i++;
+        setTimeout(typeNext, 80 + Math.random() * 60);
+      }
+      setTimeout(typeNext, startDelay);
+    }
+
+    // ─── CURSOR ────────────────────────────────────────────
+    const cursor = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top  = my + 'px';
+    });
+
+    function animateCursorRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      cursorRing.style.left = rx + 'px';
+      cursorRing.style.top  = ry + 'px';
+      requestAnimationFrame(animateCursorRing);
+    }
+    animateCursorRing();
+
+    // ─── SCROLL REVEAL ─────────────────────────────────────
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ─── PROJECT MODAL ────────────────────────────────────
+    (function() {
+      const projects = [
+        {
+          eyebrow: '01 — Featured',
+          title: 'MKLL Snake',
+          desc: 'Browser-based snake game with smooth controls, modern design, and score tracking.',
+          tags: ['Game', 'JavaScript'],
+          year: '2025',
+          url: 'https://mmkl-snake.vercel.app'
+        },
+        {
+          eyebrow: '02',
+          title: 'MMKL Dashboard',
+          desc: 'Clean analytics dashboard with data visualization and a structured, minimal UI.',
+          tags: ['UI', 'Dashboard'],
+          year: '2025',
+          url: 'https://mmkl.vercel.app'
+        },
+        {
+          eyebrow: '03',
+          title: 'Portfolio',
+          desc: 'Dark personal portfolio with animated circuit board background and scroll interactions.',
+          tags: ['Design', 'HTML/CSS'],
+          year: '2026',
+          url: 'https://portfolio-xi-woad-2g6d05xctk.vercel.app'
+        },
+        {
+          eyebrow: '04',
+          title: 'Cafe Website',
+          desc: 'Business landing page for a cafe brand — warm design, menu showcase, and contact flow.',
+          tags: ['Web', 'Design'],
+          year: '2025',
+          url: 'https://zghairon.vercel.app'
+        },
+        {
+          eyebrow: '05',
+          title: 'MedConnect',
+          desc: 'Healthcare platform linking patients and providers with a clean, accessible interface.',
+          tags: ['Health', 'App'],
+          year: '2026',
+          url: 'https://telehealth-five-delta.vercel.app'
+        }
+      ];
+
+      const bg       = document.getElementById('projModalBg');
+      const modal    = document.getElementById('projModal');
+      const frame    = document.getElementById('modalFrame');
+      const eyebrow  = document.getElementById('modalEyebrow');
+      const title    = document.getElementById('modalTitle');
+      const desc     = document.getElementById('modalDesc');
+      const tagsEl   = document.getElementById('modalTags');
+      const visitBtn = document.getElementById('modalVisit');
+      const closeBtn = document.getElementById('modalClose');
+      const loaded   = {};
+
+      function openModal(i) {
+        const p = projects[i];
+        eyebrow.textContent  = p.eyebrow;
+        title.textContent    = p.title;
+        desc.textContent     = p.desc;
+        visitBtn.href        = p.url;
+        tagsEl.innerHTML     = p.tags.map(t => '<span class="modal-tag">' + t + '</span>').join('') +
+                               '<span class="modal-tag">' + p.year + '</span>';
+        if (!loaded[p.url]) {
+          frame.src    = p.url;
+          loaded[p.url] = true;
+        }
+        bg.classList.add('open');
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        bg.classList.remove('open');
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.proj-item').forEach(item => {
+        item.addEventListener('click', () => openModal(parseInt(item.dataset.index)));
+      });
+      bg.addEventListener('click', closeModal);
+      closeBtn.addEventListener('click', closeModal);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    })();
+
+    // ─── CIRCUIT BOARD BACKGROUND ──────────────────────────
+    (function() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx    = canvas.getContext('2d');
+
+      const ACCENT  = 'rgba(173,223,241,';   // cyan
+      const ACCENT2 = 'rgba(120,190,220,';
+      const NODE_COUNT = 70;
+      const CONNECT_DIST = 160;
+      const SPARK_SPEED  = 1.8;
+
+      let W, H, nodes, sparks;
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      // Grid-snapped nodes (circuit style)
+      function initNodes() {
+        nodes = [];
+        const GRID = 80;
+        const cols = Math.ceil(W / GRID) + 1;
+        const rows = Math.ceil(H / GRID) + 1;
+        // place nodes near grid intersections with small jitter
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (Math.random() > 0.55) continue; // sparse
+            nodes.push({
+              x:  c * GRID + (Math.random() - 0.5) * GRID * 0.4,
+              y:  r * GRID + (Math.random() - 0.5) * GRID * 0.4,
+              vx: (Math.random() - 0.5) * 0.18,
+              vy: (Math.random() - 0.5) * 0.18,
+              r:  Math.random() > 0.85 ? 3 : 1.5, // some bigger "chip" nodes
+              pulse: Math.random() * Math.PI * 2,  // phase offset
+            });
+          }
+        }
+        sparks = [];
+      }
+
+      // Find edges (pairs within CONNECT_DIST)
+      function getEdges() {
+        const edges = [];
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[j].x - nodes[i].x;
+            const dy = nodes[j].y - nodes[i].y;
+            const d  = Math.sqrt(dx*dx + dy*dy);
+            if (d < CONNECT_DIST) edges.push({ i, j, d });
+          }
+        }
+        return edges;
+      }
+
+      // Spawn a spark travelling along an edge
+      function spawnSpark(edges) {
+        if (edges.length === 0 || sparks.length > 30) return;
+        const edge = edges[Math.floor(Math.random() * edges.length)];
+        sparks.push({ edge, t: 0, speed: SPARK_SPEED / edge.d });
+      }
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        frame++;
+
+        // Move nodes slowly (drift)
+        for (const n of nodes) {
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < -40) n.x = W + 40;
+          if (n.x > W+40) n.x = -40;
+          if (n.y < -40) n.y = H + 40;
+          if (n.y > H+40) n.y = -40;
+          n.pulse += 0.02;
+        }
+
+        const edges = getEdges();
+
+        // Spawn sparks randomly
+        if (frame % 40 === 0) spawnSpark(edges);
+
+        // Draw edges (circuit traces)
+        for (const { i, j, d } of edges) {
+          const alpha = (1 - d / CONNECT_DIST) * 0.18;
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          // right-angle circuit routing: go horizontal then vertical
+          const mx = nodes[j].x;
+          const my = nodes[i].y;
+          ctx.lineTo(mx, my);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = ACCENT + alpha + ')';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        // Draw nodes
+        for (const n of nodes) {
+          const pulse = 0.5 + 0.5 * Math.sin(n.pulse);
+          const alpha = 0.25 + 0.35 * pulse;
+          // outer ring for big nodes
+          if (n.r > 2) {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r + 3 + pulse * 2, 0, Math.PI * 2);
+            ctx.strokeStyle = ACCENT + (alpha * 0.4) + ')';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+          // node dot
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = ACCENT + alpha + ')';
+          ctx.fill();
+        }
+
+        // Draw & advance sparks
+        sparks = sparks.filter(s => {
+          s.t += s.speed;
+          if (s.t >= 1) return false;
+          const { i, j } = s.edge;
+          const ni = nodes[i], nj = nodes[j];
+          // follow same right-angle path
+          let x, y;
+          const corner = { x: nj.x, y: ni.y };
+          const seg1 = Math.abs(corner.x - ni.x);
+          const seg2 = Math.abs(nj.y - corner.y);
+          const total = seg1 + seg2 || 1;
+          const d1 = s.t * (seg1 + seg2);
+          if (d1 <= seg1) {
+            const frac = d1 / (seg1 || 1);
+            x = ni.x + (corner.x - ni.x) * frac;
+            y = ni.y;
+          } else {
+            const frac = (d1 - seg1) / (seg2 || 1);
+            x = corner.x;
+            y = corner.y + (nj.y - corner.y) * frac;
+          }
+          // glow dot
+          const g = ctx.createRadialGradient(x, y, 0, x, y, 10);
+          g.addColorStop(0, ACCENT + '0.9)');
+          g.addColorStop(1, ACCENT + '0)');
+          ctx.beginPath();
+          ctx.arc(x, y, 10, 0, Math.PI * 2);
+          ctx.fillStyle = g;
+          ctx.fill();
+          // bright core
+          ctx.beginPath();
+          ctx.arc(x, y, 2, 0, Math.PI * 2);
+          ctx.fillStyle = ACCENT + '1)';
+          ctx.fill();
+          return true;
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => { resize(); initNodes(); });
+      resize();
+      initNodes();
+      draw();
+    })();
+
+    // ─── SCROLL ZOOM + NAV ─────────────────────────────────
+    const nav       = document.querySelector('nav');
+    const bgCanvas  = document.getElementById('bg-canvas');
+    const sections  = document.querySelectorAll('section, #testimonial');
+
+    window.addEventListener('scroll', () => {
+      const scrollY   = window.scrollY;
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+
+      // Nav bg
+      nav.style.background = scrollY > 60
+        ? 'rgba(0,24,37,0.96)'
+        : 'transparent';
+
+      // Canvas zoom — grows from 1× to 1.6× across the full page
+      const progress = maxScroll > 0 ? scrollY / maxScroll : 0;
+      const scale    = 1 + progress * 0.6;
+      bgCanvas.style.transform       = `scale(${scale})`;
+      bgCanvas.style.transformOrigin = 'center center';
+      bgCanvas.style.transition      = 'transform 0.05s linear';
+
+      // Section fade+scale on enter — creates zoom-through feel
+      sections.forEach(sec => {
+        const rect   = sec.getBoundingClientRect();
+        const center = rect.top + rect.height / 2;
+        const dist   = center / window.innerHeight; // 0=center, 1=below
+        // scale content slightly when section approaches
+        const s = dist < 0.5
+          ? 1
+          : Math.max(0.94, 1 - (dist - 0.5) * 0.12);
+        sec.style.transform  = `scale(${s})`;
+        sec.style.transition = 'transform 0.4s cubic-bezier(0.23,1,0.32,1)';
+      });
+    }, { passive: true });
+  </script>
+</body>
+</html>
