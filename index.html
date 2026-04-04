@@ -959,7 +959,7 @@
       .contact-left { border-right: none; border-bottom: 1px solid var(--border); padding: 80px 30px; }
       .contact-right { padding: 60px 30px 80px; }
       footer { padding: 24px 30px; }
-      .hero-bottom { grid-template-columns: 1fr 1fr; }
+      .hero-bottom { grid-template-columns: 1fr 1fr; left: 30px; right: 30px; }
       .hero-cta { grid-column: span 2; justify-content: flex-start; }
       #about { grid-template-columns: 1fr; gap: 40px; }
       .proj-item { grid-template-columns: 40px 1fr auto; gap: 0 12px; }
@@ -969,6 +969,76 @@
       .modal-body { padding: 20px 22px 28px; }
       .marquee-wrap { margin: 0 -30px; }
       .scroll-hint { display: none; }
+    }
+
+    /* ─── TOUCH DEVICES (any screen size) ───────────────── */
+    @media (pointer: coarse) {
+      body { cursor: auto; }
+      #cursor, #cursor-ring { display: none; }
+    }
+
+    /* ─── MOBILE ─────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      /* already handled by pointer: coarse above for touch */
+
+      /* nav */
+      nav { padding: 18px 20px; }
+      .nav-links { gap: 18px; }
+      .nav-links a { font-size: 11px; letter-spacing: 0.08em; }
+
+      /* sections */
+      section { padding: 64px 20px; }
+      #testimonial { padding: 64px 20px; }
+
+      /* hero — stack content vertically, let bottom flow */
+      #hero {
+        padding: 90px 20px 48px;
+        justify-content: flex-start;
+        gap: 0;
+        min-height: 100svh;
+      }
+      .hero-content { width: 100%; }
+      .hero-eyebrow { margin-bottom: 20px; font-size: 10px; }
+      .hero-name { font-size: clamp(58px, 15vw, 120px); }
+      .hero-sub { margin-top: 20px; font-size: 12px; }
+
+      /* pull hero-bottom out of absolute positioning */
+      .hero-bottom {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        margin-top: 40px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        align-items: start;
+      }
+      .hero-cta {
+        grid-column: span 1;
+        justify-content: flex-start;
+      }
+      .hero-desc { display: none; }
+
+      /* about */
+      .about-stats { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .stat-num { font-size: 36px; }
+      .skills-grid { grid-template-columns: 1fr; }
+
+      /* work */
+      .work-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .proj-item { grid-template-columns: 36px 1fr 28px; gap: 0 10px; }
+
+      /* marquee */
+      .marquee-wrap { margin: 0 -20px; }
+
+      /* contact */
+      .contact-left { padding: 60px 20px; }
+      .contact-right { padding: 40px 20px 60px; }
+
+      /* footer */
+      footer { padding: 20px 20px; flex-direction: column; gap: 12px; align-items: flex-start; }
     }
   </style>
 </head>
